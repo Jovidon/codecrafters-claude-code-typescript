@@ -1,4 +1,6 @@
 import OpenAI from "openai";
+import {ChatCompletionMessageToolCall} from "openai/client";
+import {ChatCompletionMessageFunctionToolCall} from "openai/resources/chat/completions/completions";
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -39,7 +41,6 @@ async function main() {
           }
         }
       }
-
     ]
   });
 
@@ -52,6 +53,24 @@ async function main() {
 
   // TODO: Uncomment the lines below to pass the first stage
   console.log(response.choices[0].message.content);
+
+  let a: ChatCompletionMessageFunctionToolCall = response?.choices?.[0]?.message?.tool_calls?.[0];
+  let func = a?.function;
+  let args = JSON.parse(func?.arguments) as { file_path: string };
+  if (func?.name == 'Read') {
+    await readMyFile(args?.file_path);
+  }
 }
 
+
+import { readFile } from 'node:fs/promises';
+
+async function readMyFile(path: string) {
+  try {
+    const data = await readFile(path, { encoding: 'utf8' });
+    console.log(data);
+  } catch (error) {
+    console.error('Error reading file:', error);
+  }
+}
 main();
