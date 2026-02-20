@@ -69,7 +69,7 @@ async function readMyFile(path: string) {
   try {
     const data = await readFile(path, { encoding: 'utf8' });
     // console.log(data);
-    process.stdout.write(data.replace(/^\n/, ""));
+    process.stdout.write(data.replace(/^\n+/, ""));
   } catch (error) {
     console.error('Error reading file:', error);
   }
