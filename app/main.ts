@@ -58,8 +58,8 @@ async function main() {
 
   let a: ChatCompletionMessageFunctionToolCall = response?.choices?.[0]?.message?.tool_calls?.[0];
   let func = a?.function;
-  let args = JSON.parse(func?.arguments) as { file_path: string };
   if (func?.name == 'Read') {
+    let args = JSON.parse(func?.arguments) as { file_path: string };
     await readMyFile(args?.file_path);
   }
 }
