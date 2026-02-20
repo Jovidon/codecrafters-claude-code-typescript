@@ -52,7 +52,9 @@ async function main() {
   console.error("Logs from your program will appear here!");
 
   // TODO: Uncomment the lines below to pass the first stage
-  console.log(response.choices[0].message?.content);
+  if (response.choices[0].message?.content && response.choices[0].message?.content?.length > 0) {
+    console.log(response.choices[0].message?.content);
+  }
 
   let a: ChatCompletionMessageFunctionToolCall = response?.choices?.[0]?.message?.tool_calls?.[0];
   let func = a?.function;
@@ -69,7 +71,7 @@ async function readMyFile(path: string) {
   try {
     const data = await readFile(path, { encoding: 'utf8' });
     // console.log(data);
-    console.log(data[0])
+    // console.log(data[0])
     process.stdout.write(data.replace(/^\r?\n/, ""));
   } catch (error) {
     console.error('Error reading file:', error);
