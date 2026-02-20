@@ -68,7 +68,8 @@ import { readFile } from 'node:fs/promises';
 async function readMyFile(path: string) {
   try {
     const data = await readFile(path, { encoding: 'utf8' });
-    console.log(data);
+    // console.log(data);
+    process.stdout.write(data);
   } catch (error) {
     console.error('Error reading file:', error);
   }
