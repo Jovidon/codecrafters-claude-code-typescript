@@ -109,7 +109,7 @@ import { readFile } from 'node:fs/promises';
 async function readMyFile(path: string) {
   try {
     const data = await readFile(path, { encoding: 'utf8' });
-    process.stdout.write(data);
+    // process.stdout.write(data);
     // console.log(data)
     return data;
   } catch (error) {
