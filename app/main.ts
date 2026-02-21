@@ -75,6 +75,7 @@ async function main() {
       content: message.content ?? undefined,
       ...(message.tool_calls ? { tool_calls: message.tool_calls } : {}),
     })
+    console.log('+++ ', message.content)
     console.log('*** ' , message.tool_calls)
 
 
