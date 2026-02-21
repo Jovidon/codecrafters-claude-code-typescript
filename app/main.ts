@@ -95,7 +95,7 @@ async function main() {
       }
     }
 
-    console.log('my ', message);
+    console.log('my ', messages);
   }
 }
 
