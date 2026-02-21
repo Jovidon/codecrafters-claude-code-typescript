@@ -195,13 +195,16 @@ async function runCommand(command: string): Promise<any> {
     const { stdout, stderr } = await execPromise(command);
 
     if (stdout) {
+      console.log('Running command ', command, stdout);
       return stdout;
     }
 
     if (stderr) {
+      console.log('Running command ', stderr);
       return stderr;
     }
   } catch (error: any) {
+    console.error('Error running command ', error);
     return error?.message;
   }
 }
