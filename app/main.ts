@@ -94,6 +94,8 @@ async function main() {
         })
       }
     }
+
+    console.log('my ', message);
   }
 }
 
