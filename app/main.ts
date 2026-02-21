@@ -56,6 +56,23 @@ async function main() {
           }
         }
       }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Bash",
+        "description": "Execute a shell command",
+        "parameters": {
+          "type": "object",
+          "required": ["command"],
+          "properties": {
+            "command": {
+              "type": "string",
+              "description": "The command to execute"
+            }
+          }
+        }
+      }
     }
   ];
 
@@ -120,7 +137,16 @@ async function main() {
           tool_call_id: call.id,
           content: args.content
         })
+      } else if (func.name === 'Bash') {
+        let args = JSON.parse(func?.arguments) as { command: string };
+        const commandResponse = await runCommand(args.command);
+        messages.push({
+          role: 'tool',
+          tool_call_id: call.id,
+          content: commandResponse,
+        })
       }
+
     }
 
     if (message.content && !tool_calls.length) {
@@ -155,3 +181,24 @@ async function writeNewFile(filePath: string, content: string): Promise<void> {
   }
 }
 
+const { exec } = require('child_process');
+const util = require('util');
+
+// Create a promise-returning version of exec
+const execPromise = util.promisify(exec);
+
+async function runCommand(command: string): Promise<any> {
+  try {
+    const { stdout, stderr } = await execPromise(command);
+
+    if (stdout) {
+      return stdout;
+    }
+
+    if (stderr) {
+      return stderr;
+    }
+  } catch (error: any) {
+    return error.message;
+  }
+}
