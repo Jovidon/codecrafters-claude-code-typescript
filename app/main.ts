@@ -1,6 +1,4 @@
 import OpenAI from "openai";
-import {ChatCompletionMessageToolCall} from "openai/client";
-import {ChatCompletionMessageFunctionToolCall} from "openai/resources/chat/completions/completions";
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -20,47 +18,80 @@ async function main() {
     baseURL: baseURL,
   });
 
-  const response = await client.chat.completions.create({
-    model: "anthropic/claude-haiku-4.5",
-    messages: [{ role: "user", content: prompt }],
-    tools: [
-      {
-        "type": "function",
-        "function": {
-          "name": "Read",
-          "description": "Read and return the contents of a file",
-          "parameters": {
-            "type": "object",
-            "properties": {
-              "file_path": {
-                "type": "string",
-                "description": "The path to the file to read"
-              }
-            },
-            "required": ["file_path"]
-          }
+  const tools: any = [
+    {
+      "type": "function",
+      "function": {
+        "name": "Read",
+        "description": "Read and return the contents of a file",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "file_path": {
+              "type": "string",
+              "description": "The path to the file to read"
+            }
+          },
+          "required": ["file_path"]
         }
       }
-    ]
-  });
+    }
+  ];
 
-  if (!response.choices || response.choices.length === 0) {
-    throw new Error("no choices in response");
-  }
+  const messages: Array<{
+    role: 'user' | 'assistant' | 'tool',
+    content?: string,
+    tool_call_id?: string
+  }> = [
+    {
+      role: 'user',
+      content: prompt,
+    }
+  ]
 
-  // You can use print statements as follows for debugging, they'll be visible when running tests.
-  console.error("Logs from your program will appear here!");
+  while (true) {
+    const response = await client.chat.completions.create({
+      model: "anthropic/claude-haiku-4.5",
+      messages: messages as any,
+      tools: tools
+    });
 
-  // TODO: Uncomment the lines below to pass the first stage
-  if (response.choices[0].message?.content && response.choices[0].message?.content?.length > 0) {
-    console.log(response.choices[0].message?.content);
-  }
+    if (!response.choices || response.choices.length === 0) {
+      throw new Error("no choices in response");
+    }
 
-  let a: ChatCompletionMessageFunctionToolCall = response?.choices?.[0]?.message?.tool_calls?.[0];
-  let func = a?.function;
-  if (func?.name == 'Read') {
-    let args = JSON.parse(func?.arguments) as { file_path: string };
-    await readMyFile(args?.file_path);
+    // You can use print statements as follows for debugging, they'll be visible when running tests.
+    console.error("Logs from your program will appear here!");
+
+    // TODO: Uncomment the lines below to pass the first stage
+    if (response.choices[0].message?.content && response.choices[0].message?.content?.length > 0) {
+      console.log(response.choices[0].message?.content);
+    }
+
+    const choice = response.choices[0];
+    const message = choice.message;
+    messages.push({
+      role: 'assistant',
+      content: message.content ?? undefined,
+      ...(message.tool_calls ? { tool_calls: message.tool_calls } : {}),
+    })
+
+
+    const tool_calls: any[] = message.tool_calls ?? [];
+    if (!tool_calls.length ) break;
+
+    for (let call of tool_calls) {
+      let func = call.function;
+      if (func.name === 'Read') {
+        let args = JSON.parse(func?.arguments) as { file_path: string };
+        const data_of_file = await readMyFile(args?.file_path);
+        messages.push({
+          role: 'tool',
+          tool_call_id: call.tool_call_id,
+          content: data_of_file,
+        })
+      }
+    }
   }
 }
 
@@ -71,6 +102,7 @@ async function readMyFile(path: string) {
   try {
     const data = await readFile(path, { encoding: 'utf8' });
     process.stdout.write(data);
+    return data;
   } catch (error) {
     console.error('Error reading file:', error);
   }
