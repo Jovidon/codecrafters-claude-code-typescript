@@ -75,8 +75,9 @@ async function main() {
       content: message.content ?? undefined,
       ...(message.tool_calls ? { tool_calls: message.tool_calls } : {}),
     })
-    console.log('+++ ', message.content)
-    console.log('*** ' , message.tool_calls)
+    // console.log('+++ ', message.content)
+    console.log(message.content)
+    // console.log('*** ' , message.tool_calls)
 
 
     const tool_calls: any[] = message.tool_calls ?? [];
@@ -95,7 +96,7 @@ async function main() {
       }
     }
 
-    console.log('my ', messages);
+    // console.log('my ', messages);
   }
 }
 
