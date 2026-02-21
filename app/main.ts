@@ -62,33 +62,30 @@ async function main() {
     const tool_calls: any[] = message.tool_calls ?? [];
     if (!tool_calls.length) break;
 
-    for (let call of tool_calls) {
-      let func = call.function;
-      if (func.name === ToolName.Read) {
-        let args = JSON.parse(func?.arguments) as { file_path: string };
-        const data_of_file = await Tools.readFile(args?.file_path);
-        messages.push({
-          role: 'tool',
-          tool_call_id: call.id,
-          content: data_of_file,
-        })
-      } else if (func.name === ToolName.Write) {
-        let args = JSON.parse(func?.arguments) as { file_path: string, content: string };
-        await Tools.writeNewFile(args.file_path, args.content);
-        messages.push({
-          role: 'tool',
-          tool_call_id: call.id,
-          content: args.content
-        })
-      } else if (func.name === ToolName.Bash) {
-        let args = JSON.parse(func?.arguments) as { command: string };
-        const commandResponse = await Tools.runCommand(args.command);
-        messages.push({
-          role: 'tool',
-          tool_call_id: call.id,
-          content: commandResponse,
-        })
-      }
+    type ToolResult = { tool_call_id: string; role: 'tool'; content: string };
+
+    const toolHandlers: Record<ToolName, (args: any, callId: string) => Promise<ToolResult>> = {
+      [ToolName.Read]: async ({ file_path }: { file_path: string }, tool_call_id) => ({
+        role: 'tool',
+        tool_call_id,
+        content: await Tools.readFile(file_path),
+      }),
+      [ToolName.Write]: async ({ file_path, content }: { file_path: string; content: string }, tool_call_id) => {
+        await Tools.writeNewFile(file_path, content);
+        return { role: 'tool', tool_call_id, content };
+      },
+      [ToolName.Bash]: async ({ command }: { command: string }, tool_call_id) => ({
+        role: 'tool',
+        tool_call_id,
+        content: await Tools.runCommand(command),
+      }),
+    };
+
+    for (const call of tool_calls) {
+      const handler = toolHandlers[call.function.name as ToolName];
+      if (!handler) continue;
+      const args = JSON.parse(call.function.arguments);
+      messages.push(await handler(args, call.id));
     }
   }
 }
