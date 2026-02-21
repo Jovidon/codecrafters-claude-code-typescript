@@ -1,4 +1,6 @@
 import OpenAI from "openai";
+import { toolsDefinition } from "./tools.definition.ts";
+import { writeNewFile, readMyFile, runCommand } from "./tools.functions.ts"
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -18,63 +20,6 @@ async function main() {
     baseURL: baseURL,
   });
 
-  const tools: any = [
-    {
-      "type": "function",
-      "function": {
-        "name": "Read",
-        "description": "Read and return the contents of a file",
-        "parameters": {
-          "type": "object",
-          "properties": {
-            "file_path": {
-              "type": "string",
-              "description": "The path to the file to read"
-            }
-          },
-          "required": ["file_path"]
-        }
-      }
-    },
-    {
-      "type": "function",
-      "function": {
-        "name": "Write",
-        "description": "Write content to a file",
-        "parameters": {
-          "type": "object",
-          "required": ["file_path", "content"],
-          "properties": {
-            "file_path": {
-              "type": "string",
-              "description": "The path of the file to write to"
-            },
-            "content": {
-              "type": "string",
-              "description": "The content to write to the file"
-            }
-          }
-        }
-      }
-    },
-    {
-      "type": "function",
-      "function": {
-        "name": "Bash",
-        "description": "Execute a shell command",
-        "parameters": {
-          "type": "object",
-          "required": ["command"],
-          "properties": {
-            "command": {
-              "type": "string",
-              "description": "The command to execute"
-            }
-          }
-        }
-      }
-    }
-  ];
 
   const messages: Array<{
     role: 'user' | 'assistant' | 'tool',
@@ -91,7 +36,7 @@ async function main() {
     const response = await client.chat.completions.create({
       model: "anthropic/claude-haiku-4.5",
       messages: messages as any,
-      tools: tools
+      tools: toolsDefinition
     });
 
     if (!response.choices || response.choices.length === 0) {
@@ -159,52 +104,3 @@ async function main() {
 main();
 
 
-import { readFile, writeFile } from 'node:fs/promises';
-
-async function readMyFile(path: string) {
-  try {
-    const data = await readFile(path, { encoding: 'utf8' });
-    // process.stdout.write(data);
-    // console.log(data)
-    return data;
-  } catch (error) {
-    console.error('Error reading file:', error);
-  }
-}
-
-async function writeNewFile(filePath: string, content: string): Promise<void> {
-  try {
-    // Creates 'example.txt' if missing; overwrites if present.
-    await writeFile(filePath, content);
-    console.log('File written successfully.');
-  } catch (err) {
-    console.error('Error writing file:', err);
-  }
-}
-
-const { exec } = require('child_process');
-const util = require('util');
-
-// Create a promise-returning version of exec
-const execPromise = util.promisify(exec);
-
-async function runCommand(command: string): Promise<any> {
-  try {
-    const { stdout, stderr } = await execPromise(command);
-
-    if (stdout) {
-      console.log('Running command ', command, stdout);
-      return stdout;
-    }
-
-    if (stderr) {
-      console.log('Running command ', stderr);
-      return stderr;
-    }
-
-    return '';
-  } catch (error: any) {
-    console.error('Error running command ', error);
-    return error?.message;
-  }
-}
