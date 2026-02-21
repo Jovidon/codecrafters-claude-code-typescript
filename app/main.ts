@@ -145,6 +145,7 @@ async function main() {
         messages.push({
           role: 'tool',
           tool_call_id: call.id,
+          content: commandResponse,
         })
       }
 
