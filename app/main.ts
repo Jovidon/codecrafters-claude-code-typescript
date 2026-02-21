@@ -95,9 +95,6 @@ async function main() {
       }
     }
 
-    if (message.content && !tool_calls.length) {
-      console.log(message.content)
-    }
   }
 }
 
