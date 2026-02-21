@@ -1,8 +1,14 @@
+export enum ToolName {
+    Read = "Read",
+    Write = "Write",
+    Bash = "Bash",
+}
+
 export const toolsDefinition: any = [
     {
         "type": "function",
         "function": {
-            "name": "Read",
+            "name": ToolName.Read,
             "description": "Read and return the contents of a file",
             "parameters": {
                 "type": "object",
@@ -19,7 +25,7 @@ export const toolsDefinition: any = [
     {
         "type": "function",
         "function": {
-            "name": "Write",
+            "name": ToolName.Write,
             "description": "Write content to a file",
             "parameters": {
                 "type": "object",
@@ -40,7 +46,7 @@ export const toolsDefinition: any = [
     {
         "type": "function",
         "function": {
-            "name": "Bash",
+            "name": ToolName.Bash,
             "description": "Execute a shell command",
             "parameters": {
                 "type": "object",
@@ -55,4 +61,3 @@ export const toolsDefinition: any = [
         }
     }
 ];
-

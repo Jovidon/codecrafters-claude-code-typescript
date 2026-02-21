@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import { toolsDefinition } from "./tools.definition.ts";
+import {ToolName, toolsDefinition} from "./tools.definition.ts";
 import { writeNewFile, readMyFile, runCommand } from "./tools.functions.ts"
 
 async function main() {
@@ -61,14 +61,12 @@ async function main() {
       ...(message.tool_calls ? { tool_calls: message.tool_calls } : {}),
     })
 
-    // console.log('$$$ ', messages)
-
     const tool_calls: any[] = message.tool_calls ?? [];
     if (!tool_calls.length) break;
 
     for (let call of tool_calls) {
       let func = call.function;
-      if (func.name === 'Read') {
+      if (func.name === ToolName.Read) {
         let args = JSON.parse(func?.arguments) as { file_path: string };
         const data_of_file = await readMyFile(args?.file_path);
         messages.push({
@@ -76,7 +74,7 @@ async function main() {
           tool_call_id: call.id,
           content: data_of_file,
         })
-      } else if (func.name === 'Write') {
+      } else if (func.name === ToolName.Write) {
         let args = JSON.parse(func?.arguments) as { file_path: string, content: string };
         await writeNewFile(args.file_path, args.content);
         messages.push({
@@ -84,7 +82,7 @@ async function main() {
           tool_call_id: call.id,
           content: args.content
         })
-      } else if (func.name === 'Bash') {
+      } else if (func.name === ToolName.Bash) {
         let args = JSON.parse(func?.arguments) as { command: string };
         const commandResponse = await runCommand(args.command);
         messages.push({
