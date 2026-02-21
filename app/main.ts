@@ -116,7 +116,7 @@ async function main() {
       ...(message.tool_calls ? { tool_calls: message.tool_calls } : {}),
     })
 
-    console.log('$$$ ', messages)
+    // console.log('$$$ ', messages)
 
     const tool_calls: any[] = message.tool_calls ?? [];
     if (!tool_calls.length) break;
@@ -202,6 +202,6 @@ async function runCommand(command: string): Promise<any> {
       return stderr;
     }
   } catch (error: any) {
-    return error.message;
+    return error?.message;
   }
 }
