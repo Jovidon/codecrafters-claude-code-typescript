@@ -76,7 +76,7 @@ async function main() {
       ...(message.tool_calls ? { tool_calls: message.tool_calls } : {}),
     })
     // console.log('+++ ', message.content)
-    console.log(message.content)
+
     // console.log('*** ' , message.tool_calls)
 
 
@@ -96,7 +96,10 @@ async function main() {
       }
     }
 
-    console.log('my ', messages);
+    if (message.content) {
+      console.log(message.content)
+    }
+    // console.log('my ', messages);
   }
 }
 
