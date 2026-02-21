@@ -64,9 +64,9 @@ async function main() {
     console.error("Logs from your program will appear here!");
 
     // TODO: Uncomment the lines below to pass the first stage
-    if (response.choices[0].message?.content && response.choices[0].message?.content?.length > 0) {
-      console.log('&* ', response.choices[0].message?.content);
-    }
+    // if (response.choices[0].message?.content && response.choices[0].message?.content?.length > 0) {
+    //   console.log('&* ', response.choices[0].message?.content);
+    // }
 
     const choice = response.choices[0];
     const message = choice.message;
