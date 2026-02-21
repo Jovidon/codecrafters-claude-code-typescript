@@ -35,6 +35,27 @@ async function main() {
           "required": ["file_path"]
         }
       }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Write",
+        "description": "Write content to a file",
+        "parameters": {
+          "type": "object",
+          "required": ["file_path", "content"],
+          "properties": {
+            "file_path": {
+              "type": "string",
+              "description": "The path of the file to write to"
+            },
+            "content": {
+              "type": "string",
+              "description": "The content to write to the file"
+            }
+          }
+        }
+      }
     }
   ];
 
@@ -91,6 +112,14 @@ async function main() {
           tool_call_id: call.id,
           content: data_of_file,
         })
+      } else if (func.name === 'Write') {
+        let args = JSON.parse(func?.arguments) as { file_path: string, content: string };
+        await writeNewFile(args.file_path, args.content);
+        messages.push({
+          role: 'tool',
+          tool_call_id: call.id,
+          content: args.content
+        })
       }
     }
 
@@ -100,8 +129,10 @@ async function main() {
   }
 }
 
+main();
 
-import { readFile } from 'node:fs/promises';
+
+import { readFile, writeFile } from 'node:fs/promises';
 
 async function readMyFile(path: string) {
   try {
@@ -113,4 +144,14 @@ async function readMyFile(path: string) {
     console.error('Error reading file:', error);
   }
 }
-main();
+
+async function writeNewFile(filePath: string, content: string): Promise<void> {
+  try {
+    // Creates 'example.txt' if missing; overwrites if present.
+    await writeFile(filePath, content);
+    console.log('File written successfully.');
+  } catch (err) {
+    console.error('Error writing file:', err);
+  }
+}
+
