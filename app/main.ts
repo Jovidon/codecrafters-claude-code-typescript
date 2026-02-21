@@ -92,10 +92,10 @@ async function main() {
       }
     }
 
-    if (message.content) {
-      console.log(')) ',message.content)
+    if (message.content && !tool_calls.length) {
+      console.log(message.content)
     }
-    console.log('my ', messages);
+    // console.log('my ', messages);
   }
 }
 
