@@ -72,7 +72,6 @@ async function main() {
       console.log(message.content);
     }
 
-
     messages.push({
       role: 'assistant',
       content: message.content ?? undefined,
@@ -98,7 +97,7 @@ async function main() {
     if (message.content && !tool_calls.length) {
       console.log(message.content)
     }
-    // console.log('my ', messages);
+    console.log('my ', messages);
   }
 }
 
