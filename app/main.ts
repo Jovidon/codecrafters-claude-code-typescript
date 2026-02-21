@@ -201,6 +201,8 @@ async function runCommand(command: string): Promise<any> {
       console.log('Running command ', stderr);
       return stderr;
     }
+
+    return '';
   } catch (error: any) {
     console.error('Error running command ', error);
     return error?.message;
