@@ -89,7 +89,7 @@ async function main() {
         const data_of_file = await readMyFile(args?.file_path);
         messages.push({
           role: 'tool',
-          tool_call_id: call.tool_call_id,
+          tool_call_id: call.id,
           content: data_of_file,
         })
       }
