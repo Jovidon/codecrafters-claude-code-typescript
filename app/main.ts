@@ -1,6 +1,6 @@
 import OpenAI from "openai";
-import {ToolName, toolsDefinition} from "./tools.definition.ts";
-import { writeNewFile, readMyFile, runCommand } from "./tools.functions.ts"
+import { ToolName, ToolsDefinitions } from "./tools.definitions.ts";
+import { Tools } from "./tools.functions.ts"
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -36,7 +36,7 @@ async function main() {
     const response = await client.chat.completions.create({
       model: "anthropic/claude-haiku-4.5",
       messages: messages as any,
-      tools: toolsDefinition
+      tools: ToolsDefinitions
     });
 
     if (!response.choices || response.choices.length === 0) {
@@ -45,8 +45,6 @@ async function main() {
 
     // You can use print statements as follows for debugging, they'll be visible when running tests.
     console.error("Logs from your program will appear here!");
-
-    // TODO: Uncomment the lines below to pass the first stage
 
     const choice = response.choices[0];
     const message = choice.message;
@@ -68,7 +66,7 @@ async function main() {
       let func = call.function;
       if (func.name === ToolName.Read) {
         let args = JSON.parse(func?.arguments) as { file_path: string };
-        const data_of_file = await readMyFile(args?.file_path);
+        const data_of_file = await Tools.readFile(args?.file_path);
         messages.push({
           role: 'tool',
           tool_call_id: call.id,
@@ -76,7 +74,7 @@ async function main() {
         })
       } else if (func.name === ToolName.Write) {
         let args = JSON.parse(func?.arguments) as { file_path: string, content: string };
-        await writeNewFile(args.file_path, args.content);
+        await Tools.writeNewFile(args.file_path, args.content);
         messages.push({
           role: 'tool',
           tool_call_id: call.id,
@@ -84,7 +82,7 @@ async function main() {
         })
       } else if (func.name === ToolName.Bash) {
         let args = JSON.parse(func?.arguments) as { command: string };
-        const commandResponse = await runCommand(args.command);
+        const commandResponse = await Tools.runCommand(args.command);
         messages.push({
           role: 'tool',
           tool_call_id: call.id,
@@ -92,7 +90,6 @@ async function main() {
         })
       }
     }
-
   }
 }
 

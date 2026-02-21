@@ -4,7 +4,7 @@ export enum ToolName {
     Bash = "Bash",
 }
 
-export const toolsDefinition: any = [
+export const ToolsDefinitions: any = [
     {
         "type": "function",
         "function": {
