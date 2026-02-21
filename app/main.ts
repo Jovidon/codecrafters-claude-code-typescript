@@ -65,7 +65,7 @@ async function main() {
 
     // TODO: Uncomment the lines below to pass the first stage
     if (response.choices[0].message?.content && response.choices[0].message?.content?.length > 0) {
-      console.log(response.choices[0].message?.content);
+      console.log('&* ', response.choices[0].message?.content);
     }
 
     const choice = response.choices[0];
