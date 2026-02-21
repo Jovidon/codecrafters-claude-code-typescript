@@ -64,9 +64,9 @@ async function main() {
     console.error("Logs from your program will appear here!");
 
     // TODO: Uncomment the lines below to pass the first stage
-    // if (response.choices[0].message?.content && response.choices[0].message?.content?.length > 0) {
-    //   console.log(response.choices[0].message?.content);
-    // }
+    if (response.choices[0].message?.content && response.choices[0].message?.content?.length > 0) {
+      console.log(response.choices[0].message?.content);
+    }
 
     const choice = response.choices[0];
     const message = choice.message;
@@ -75,13 +75,9 @@ async function main() {
       content: message.content ?? undefined,
       ...(message.tool_calls ? { tool_calls: message.tool_calls } : {}),
     })
-    // console.log('+++ ', message.content)
-
-    // console.log('*** ' , message.tool_calls)
-
 
     const tool_calls: any[] = message.tool_calls ?? [];
-    if (!tool_calls.length ) break;
+    if (!tool_calls.length) break;
 
     for (let call of tool_calls) {
       let func = call.function;
@@ -99,7 +95,7 @@ async function main() {
     if (message.content) {
       console.log(message.content)
     }
-    // console.log('my ', messages);
+    console.log('my ', messages);
   }
 }
 
