@@ -191,6 +191,7 @@ const execPromise = util.promisify(exec);
 
 async function runCommand(command: string): Promise<any> {
   try {
+    console.log('Running command ', command);
     const { stdout, stderr } = await execPromise(command);
 
     if (stdout) {
