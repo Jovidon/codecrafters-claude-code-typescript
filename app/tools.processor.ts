@@ -1,11 +1,11 @@
 import OpenAI from 'openai';
 import { ToolName } from "./tools.definitions.ts";
-import { Tools } from "./tools.functions.ts";
+import { Tools } from "./tools..class.ts";
 
 type ToolMessage = OpenAI.Chat.ChatCompletionToolMessageParam;
 type ToolCall = OpenAI.Chat.ChatCompletionMessageFunctionToolCall;
 
-export class ToolProcessor {
+export class ToolsProcessor {
     private handlers = new Map<ToolName, (args: any, tool_call_id: string) => Promise<ToolMessage>>([
         [ToolName.Read, this.handleRead.bind(this)],
         [ToolName.Write, this.handleWrite.bind(this)],

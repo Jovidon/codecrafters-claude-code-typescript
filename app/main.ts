@@ -1,7 +1,6 @@
 import OpenAI from "openai";
-import { ToolName, ToolsDefinitions } from "./tools.definitions.ts";
-import { Tools } from "./tools.functions.ts"
-import {ToolProcessor} from "./tool.processor.ts";
+import { ToolsDefinitions } from "./tools.definitions.ts";
+import { ToolsProcessor } from "./tools.processor.ts";
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -20,7 +19,6 @@ async function main() {
     apiKey: apiKey,
     baseURL: baseURL,
   });
-
 
   const messages: Array<{
     role: 'user' | 'assistant' | 'tool',
@@ -63,7 +61,7 @@ async function main() {
     const tool_calls: any[] = message.tool_calls ?? [];
     if (!tool_calls.length) break;
 
-    const processor = new ToolProcessor();
+    const processor = new ToolsProcessor();
     messages.push(...await processor.process(tool_calls) as any);
 
   }
