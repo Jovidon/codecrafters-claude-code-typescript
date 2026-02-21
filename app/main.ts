@@ -1,6 +1,7 @@
 import OpenAI from "openai";
 import { ToolName, ToolsDefinitions } from "./tools.definitions.ts";
 import { Tools } from "./tools.functions.ts"
+import {ToolProcessor} from "./tool.processor.ts";
 
 async function main() {
   const [, , flag, prompt] = process.argv;
@@ -62,31 +63,9 @@ async function main() {
     const tool_calls: any[] = message.tool_calls ?? [];
     if (!tool_calls.length) break;
 
-    type ToolResult = { tool_call_id: string; role: 'tool'; content: string };
+    const processor = new ToolProcessor();
+    messages.push(...await processor.process(tool_calls) as any);
 
-    const toolHandlers: Record<ToolName, (args: any, callId: string) => Promise<ToolResult>> = {
-      [ToolName.Read]: async ({ file_path }: { file_path: string }, tool_call_id) => ({
-        role: 'tool',
-        tool_call_id,
-        content: await Tools.readFile(file_path),
-      }),
-      [ToolName.Write]: async ({ file_path, content }: { file_path: string; content: string }, tool_call_id) => {
-        await Tools.writeNewFile(file_path, content);
-        return { role: 'tool', tool_call_id, content };
-      },
-      [ToolName.Bash]: async ({ command }: { command: string }, tool_call_id) => ({
-        role: 'tool',
-        tool_call_id,
-        content: await Tools.runCommand(command),
-      }),
-    };
-
-    for (const call of tool_calls) {
-      const handler = toolHandlers[call.function.name as ToolName];
-      if (!handler) continue;
-      const args = JSON.parse(call.function.arguments);
-      messages.push(await handler(args, call.id));
-    }
   }
 }
 
